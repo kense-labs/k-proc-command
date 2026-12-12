@@ -1,0 +1,8 @@
+{
+  "scope": "用 K 标准库无 shell 启动进程，接收 NUL 分隔的环境覆盖，超时回收及输出采集。拒绝空参数和内嵌 NUL。",
+  "domain": "0..3 字节参数，每字节取 NUL、空格、x、引号；检验参数边界与失败原子性，不建模进程调度。",
+  "mutant": [
+    "    for c in s { if c == 0 { return false; } }",
+    "    for c in s { if c == 255 { return false; } }"
+  ]
+}
