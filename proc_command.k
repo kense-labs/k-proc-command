@@ -3,17 +3,17 @@ namespace proc_command;
 import std;
 import os;
 
-fn argument(argv: u8[>..]&, s: const u8[:]) -> bool {
+inline fn argument(argv: u8[>..]&, s: const u8[:]) -> bool {
     if s.len == 0 { return false; }
     for c in s { if c == 0 { return false; } }
     argv.append(s); argv.push(0); return true;
 }
-fn start(argv: const u8[:], overrides: const u8[:]) -> i64 {
+inline fn start(argv: const u8[:], overrides: const u8[:]) -> i64 {
     if argv.len < 2 || argv[0] == 0 || argv[argv.len - 1] != 0 { return -1; }
     var data = str(argv); data.push(0);
     return proc_spawn_ex(data, "", overrides, true, "", true, true);
 }
-fn collect(id: i64, out: u8[>..]&, err: u8[>..]&, timeout_ms: i64) -> i32 {
+inline fn collect(id: i64, out: u8[>..]&, err: u8[>..]&, timeout_ms: i64) -> i32 {
     if id <= 0 { return -1; }
     defer proc_close(id);
     let begin = clock_ns();
