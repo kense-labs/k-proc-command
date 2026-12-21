@@ -1,12 +1,17 @@
-# 结构化子进程调用接口草案
+# 结构化子进程调用接口
 
-建议导入名为 `proc_command`。以下为讨论用伪签名，未承诺 K ABI。
+导入名为 `proc_command`。
 
-```text
-spawn(argv, env)
-wait(deadline)
-close()
-```
+## 公开函数
+
+- `argument(argv: u8[>..]&, s: const u8[:]) -> bool` — 校验非空且无内嵌 NUL 的参数并追加至 NUL 分隔的 `argv` 缓冲区。
+- `argv_valid(argv: const u8[:]) -> bool` — 校验 `argv` 缓冲区是否非空、以 NUL 结尾且无空参数（连续 NUL）。
+- `argv_count(argv: const u8[:]) -> i64` — 返回有效 `argv` 中的参数数量；空缓冲区返回 `0`，非法缓冲区返回 `-1`。
+- `argv_get(argv: const u8[:], index: i64, out: u8[>..]&) -> bool` — 按下标提取 `argv` 中的第 `index` 个参数并追加至 `out`。
+- `start_in_dir(argv: const u8[:], cwd: const u8[:], overrides: const u8[:]) -> i64` — 在指定工作目录 `cwd` 下无 shell 启动子进程并返回句柄。
+- `start(argv: const u8[:], overrides: const u8[:]) -> i64` — 在当前目录无 shell 启动子进程并返回句柄。
+- `collect(id: i64, out: u8[>..]&, err: u8[>..]&, timeout_ms: i64) -> i32` — 轮询并收集子进程标准输出/标准错误，超时强杀并返回退出码。
+- `run(argv: const u8[:], overrides: const u8[:], out: u8[>..]&, err: u8[>..]&, timeout_ms: i64) -> i32` — 组合 `start` 与 `collect` 的便捷接口。
 
 | 契约 | 含义 |
 | --- | --- |
